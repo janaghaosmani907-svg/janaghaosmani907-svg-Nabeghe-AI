@@ -1,0 +1,121 @@
+i
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نابغه | دستیار هوشمند</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#172b46;padding:22px;text-align:center}
+header h1{margin:0;color:#65d6a3}
+header p{color:#ccd5e2}
+main{max-width:650px;margin:auto;padding:15px}
+#messages{height:55vh;overflow:auto;background:#192638;border-radius:15px;padding:15px}
+.msg{padding:12px;margin:10px 0;border-radius:12px;line-height:1.8;white-space:pre-wrap}
+.bot{background:#25445a;text-align:right}
+.user{background:#176b55;text-align:right}
+.controls{display:flex;gap:8px;margin-top:12px}
+input,select,button{padding:13px;border:0;border-radius:10px;font-size:15px}
+input{flex:1;min-width:0;background:#26374d;color:white}
+button{background:#16a477;color:white;cursor:pointer}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+select{background:#26374d;color:white}
+footer{text-align:center;color:#9eacbd;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🧠 نابغه</h1>
+<p>دستیار هوشمند چندزبانه</p>
+</header>
+<main>
+<select id="language" onchange="welcome()">
+<option value="fa">فارسی</option>
+<option value="en">English</option>
+<option value="tr">Türkçe</option>
+</select>
+<div id="messages">
+<div class="msg bot">سلام! من نابغه هستم. چطور می‌توانم کمکت کنم؟</div>
+</div>
+<div class="controls">
+<input id="question" placeholder="پیام خود را بنویسید..." onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">ارسال</button>
+</div>
+<div class="tools">
+<button onclick="listen()">🎤 صحبت</button>
+<button onclick="speakLast()">🔊 شنیدن پاسخ</button>
+<button onclick="clearChat()">پاک کردن گفتگو</button>
+</div>
+</main>
+<footer>
+نابغه نسخه اولیه | آماده برای ارتقا
+</footer>
+<script>
+let lastAnswer="سلام! من نابغه هستم.";
+function addMessage(text,type){
+let d=document.createElement("div");
+d.className="msg "+type;
+d.textContent=text;
+document.getElementById("messages").appendChild(d);
+document.getElementById("messages").scrollTop=999999;
+}
+function reply(q){
+let lang=document.getElementById("language").value;
+let s=q.toLowerCase();
+if(lang==="en"){
+if(s.includes("hello"))return "Hello! I am Nabeghe. How can I help?";
+if(s.includes("name"))return "My name is Nabeghe.";
+return "I am Nabeghe. This is my basic offline mode.";
+}
+if(lang==="tr"){
+if(s.includes("merhaba"))return "Merhaba! Ben Nabeghe.";
+return "Ben Nabeghe. Şu anda temel çevrimdışı moddayım.";
+}
+if(s.includes("سلام"))return "سلام دوست من! خوش آمدی. من نابغه هستم.";
+if(s.includes("نام"))return "نام من نابغه است.";
+if(s.includes("خوبی"))return "تشکر! من آماده کمک به شما هستم.";
+if(s.includes("ساعت"))return "ساعت گوشی شما را بررسی کنید.";
+if(s.includes("کمک"))return "من می‌توانم به فرمان‌های ساده پاسخ بدهم. چه کمکی می‌خواهید؟";
+if(s.includes("خدا"))return "خداوند نگهدار شما باشد.";
+if(s.includes("نابغه"))return "بله! من نابغه هستم. فرمان شما چیست؟";
+return "پیام شما را دریافت کردم. برای پاسخ هوشمندتر باید در آینده به یک سرور هوش مصنوعی امن متصل شوم.";
+}
+function send(){
+let input=document.getElementById("question");
+let q=input.value.trim();
+if(!q)return;
+addMessage(q,"user");
+input.value="";
+lastAnswer=reply(q);
+addMessage(lastAnswer,"bot");
+}
+function speakLast(){
+let u=new SpeechSynthesisUtterance(lastAnswer);
+let lang=document.getElementById("language").value;
+u.lang=lang==="fa"?"fa-IR":lang==="tr"?"tr-TR":"en-US";
+speechSynthesis.cancel();
+speechSynthesis.speak(u);
+}
+function listen(){
+let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){addMessage("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.","bot");return;}
+let r=new SR();
+let lang=document.getElementById("language").value;
+r.lang=lang==="fa"?"fa-IR":lang==="tr"?"tr-TR":"en-US";
+r.onresult=e=>{
+document.getElementById("question").value=e.results[0][0].transcript;
+send();
+};
+r.onerror=()=>addMessage("تشخیص صدا انجام نشد. اجازه میکروفون و اینترنت را بررسی کنید.","bot");
+r.start();
+}
+function clearChat(){
+document.getElementById("messages").innerHTML="";
+lastAnswer="سلام! من نابغه هستم.";
+}
+function welcome(){}
+</script>
+</body>
+</html>
